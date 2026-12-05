@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMI Calculator – Home Loan, Car Loan &amp; Personal Loan EMI</title>
+<meta name="description" content="Free EMI Calculator: instantly calculate your home loan, car loan or personal loan EMI. See total interest and total payment too.">
+<link rel="canonical" href="https://thakurashishsharma6-gif.github.io/emi-calculator/">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#1f2937;line-height:1.6}
+  header{background:#1d4ed8;color:#fff;text-align:center;padding:20px 12px}
+  header h1{margin:0;font-size:24px}
+  header p{margin:6px 0 0;font-size:14px;opacity:.9}
+  main{max-width:640px;margin:20px auto;padding:0 14px}
+  .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:20px}
+  label{display:block;margin:14px 0 6px;font-weight:bold;font-size:14px}
+  input{width:100%;padding:12px;font-size:16px;border:1px solid #cbd5e1;border-radius:8px}
+  input:focus{outline:2px solid #1d4ed8;border-color:#1d4ed8}
+  button{width:100%;margin-top:18px;padding:14px;font-size:17px;font-weight:bold;color:#fff;background:#1d4ed8;border:0;border-radius:8px;cursor:pointer}
+  button:hover{background:#1e40af}
+  #result{display:none;margin-top:20px}
+  .emi{background:#eff6ff;border-radius:10px;padding:16px;text-align:center}
+  .emi small{display:block;color:#475569}
+  .emi strong{font-size:30px;color:#1d4ed8}
+  .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:15px}
+  .row:last-child{border:0}
+  .error{color:#dc2626;margin-top:12px;font-size:14px;display:none}
+  h2{font-size:19px;margin-top:0}
+  footer{text-align:center;font-size:13px;color:#64748b;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>EMI Calculator</h1>
+  <p>Calculate your Home Loan, Car Loan or Personal Loan EMI instantly</p>
+</header>
+
+<main>
+  <div class="card">
+    <label for="amount">Loan Amount (₹)</label>
+    <input type="number" id="amount" placeholder="e.g. 1000000" min="1">
+
+    <label for="rate">Interest Rate (% per year)</label>
+    <input type="number" id="rate" placeholder="e.g. 8.5" step="0.01" min="0">
+
+    <label>Loan Tenure</label>
+    <div style="display:flex;gap:10px">
+      <input type="number" id="years" placeholder="Years (e.g. 10)" min="0" step="1">
+      <input type="number" id="months" placeholder="Months (e.g. 6)" min="0" step="1">
+    </div>
+
+    <button onclick="calculateEMI()">Calculate EMI</button>
+    <div class="error" id="error">Please enter a valid amount, interest rate and tenure.</div>
+
+    <div id="result">
+      <div class="emi">
+        <small>Your Monthly EMI</small>
+        <strong id="emi">₹0</strong>
+      </div>
+      <div class="row"><span>Principal Amount</span><span id="principal">₹0</span></div>
+      <div class="row"><span>Total Interest</span><span id="interest">₹0</span></div>
+      <div class="row"><span>Total Payment</span><span id="total">₹0</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How is EMI calculated?</h2>
+    <p>EMI (Equated Monthly Installment) is the fixed amount you pay the bank every month. Formula:</p>
+    <p><strong>EMI = P × r × (1+r)<sup>n</sup> / ((1+r)<sup>n</sup> − 1)</strong></p>
+    <p>Here <b>P</b> = loan amount, <b>r</b> = monthly interest rate (annual rate ÷ 12 ÷ 100), <b>n</b> = number of months.</p>
+    <p>Example: a loan of ₹10,00,000 at 8.5% interest for 10 years has an EMI of about ₹12,399.</p>
+  </div>
+
+  <div class="card">
+    <h2>Frequently Asked Questions (FAQ)</h2>
+    <p><b>How can I reduce my EMI?</b><br>Increase the loan tenure, choose a bank with a lower interest rate, or make a larger down payment.</p>
+    <p><b>Is this calculator for all types of loans?</b><br>Yes, it works for home loans, car loans, personal loans and education loans.</p>
+    <p><b>Will the result match my bank's EMI?</b><br>Almost always. Processing fees and insurance may be charged separately.</p>
+  </div>
+</main>
+
+<footer>© 2026 EMI Calculator. For estimation purposes only.</footer>
+
+<script>
+function rupees(n){
+  return "₹" + Math.round(n).toLocaleString("en-IN");
+}
+
+function calculateEMI(){
+  var P = parseFloat(document.getElementById("amount").value);
+  var annualRate = parseFloat(document.getElementById("rate").value);
+  var years = parseFloat(document.getElementById("years").value) || 0;
+  var months = parseFloat(document.getElementById("months").value) || 0;
+  var err = document.getElementById("error");
+  var box = document.getElementById("result");
+  var n = years * 12 + months;
+
+  if (!(P > 0) || !(annualRate >= 0) || !(n > 0)) {
+    err.style.display = "block";
+    box.style.display = "none";
+    return;
+  }
+  err.style.display = "none";
+
+  var r = annualRate / 12 / 100;
+  var emi;
+
+  if (r === 0) {
+    emi = P / n;
+  } else {
+    var f = Math.pow(1 + r, n);
+    emi = P * r * f / (f - 1);
+  }
+
+  var total = emi * n;
+  document.getElementById("emi").textContent = rupees(emi);
+  document.getElementById("principal").textContent = rupees(P);
+  document.getElementById("interest").textContent = rupees(total - P);
+  document.getElementById("total").textContent = rupees(total);
+  box.style.display = "block";
+}
+</script>
+
+</body>
+</html>
